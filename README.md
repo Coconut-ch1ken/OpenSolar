@@ -1,6 +1,6 @@
 # AI4Research / Solar
 
-> **2026-08-30 新机器接手入口：** [当前实现、pipeline、每阶段 schema/validator、问题记录与环境要求](harness/metadata/NEW-MACHINE-START-HERE.md)。
+> **2026-08-30 New-machine handoff:** [Current implementation, pipeline, per-stage schemas/validators, issues, and environment requirements](harness/metadata/NEW-MACHINE-START-HERE.md).
 > 当前迁移修复线为 `codex/safety-before-intent-rollback-20260828`，不同于下文历史发布主线。
 > 默认 formal 路径是 **Intent Compiler → Requirement Compiler → Elastic Planner → frozen SchedulerInput → Scheduler → Operators/Gates**。
 > 下文 PRD/Contracts/task_graph 编译图描述的是历史兼容链，不能用来判断当前 typed 路径。
