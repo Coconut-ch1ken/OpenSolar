@@ -866,74 +866,74 @@ Paths involving tmux, Codex, Claude, or browsers require a real runtime/authenti
 
 ---
 
-## 安全边界
+## Security Boundaries
 
-当前代码包含以下防护：
+The current code includes the following protections:
 
-- 用户级安装，默认不要求 root；
-- secrets、env、DB 与运行 artifacts 默认被 Git 忽略；
-- status server 默认 loopback；
-- 非 loopback 场景 token enforcement；
-- sprint/path slug 校验；
-- secret redaction；
-- write-scope containment；
-- gate command allowlist / option denylist；
-- capability token、lease 与 policy checks；
-- 高风险 action 的 human approval；
-- evaluator verdict 的 fail-closed consumption；
-- append-only event/gate/evidence records。
+- User-level installation; root access is not required by default
+- Secrets, environment files, databases, and runtime artifacts ignored by Git by default
+- Status server bound to loopback by default
+- Token enforcement for non-loopback scenarios
+- Sprint/path slug validation
+- Secret redaction
+- Write-scope containment
+- Gate-command allowlists / option denylists
+- Capability tokens, leases, and policy checks
+- Human approval for high-risk actions
+- Fail-closed consumption of Evaluator verdicts
+- Append-only event/gate/evidence records
 
-这些机制不是完整的 OS sandbox 或多租户安全边界。尤其应注意：
+These mechanisms do not constitute a complete OS sandbox or multi-tenant security boundary. In particular:
 
-1. shell、CLI、browser 和 command operators 仍继承本机用户权限；
-2. keyword-based safety classification 只能作为 guardrail，不能替代结构化 policy；
-3. 高权限 CLI 参数只能在可信工作目录和受控账号中使用；
-4. WSL NAT 的 `0.0.0.0` 绑定必须配合 token 与防火墙；
-5. 不要在不可信网络上暴露 dashboard；
-6. 不要对未知仓库启用无人值守、高权限执行；
-7. 生产化前应补充正式 threat model、security policy 与漏洞报告流程。
+1. Shell, CLI, browser, and command operators still inherit the local user's permissions.
+2. Keyword-based safety classification is only a guardrail and does not replace structured policy.
+3. Privileged CLI arguments should be used only in trusted working directories and with controlled accounts.
+4. WSL NAT binding to `0.0.0.0` must be accompanied by token enforcement and firewall rules.
+5. Do not expose the dashboard on untrusted networks.
+6. Do not enable unattended privileged execution on unknown repositories.
+7. Before production use, add a formal threat model, security policy, and vulnerability reporting process.
 
 ---
 
-## 已知限制
+## Known Limitations
 
-### 1. 单机优先
+### 1. Single-Machine First
 
-当前 lease、mailbox、event mirror、tmux 与 SQLite 假设共享本地文件系统。它们适合工作站级 orchestration，不等同于容错分布式 scheduler。
+Current leases, mailboxes, event mirrors, tmux, and SQLite assume a shared local filesystem. They are suitable for workstation-level orchestration, not equivalent to a fault-tolerant distributed scheduler.
 
-### 2. 两条运行时演进线
+### 2. Two Evolving Runtime Tracks
 
-`harness/` 是当前产品主线；`core/` 中部分 TypeScript 模块仍是 compatibility / scaffold implementation。两者尚未收敛为单一 canonical runtime。
+`harness/` is the current primary product runtime. Some TypeScript modules in `core/` remain compatibility or scaffold implementations. The two have not yet converged into a single canonical runtime.
 
-### 3. 状态面较多
+### 3. Multiple State Surfaces
 
-spec、runtime state、closure、event ledger、gate ledger、evidence ledger、mailbox、tmux/process state 同时存在。虽然可审计，但也增加 reconciliation 与 schema migration 成本。
+Specifications, runtime state, closure records, event ledgers, gate ledgers, evidence ledgers, mailboxes, and tmux/process state coexist. Although auditable, this increases reconciliation and schema migration costs.
 
-### 4. Live Provider 不可由 Doctor 完全证明
+### 4. Doctor Cannot Fully Verify Live Providers
 
-安装、依赖与文件系统检查通过，不意味着模型认证、quota、网络、工具权限与真实 delegation 一定成功。
+Successful installation, dependency, and filesystem checks do not guarantee successful model authentication, adequate quotas, network access, tool permissions, or actual delegation.
 
-### 5. 版本 metadata 尚需统一
+### 5. Version Metadata Still Needs Unification
 
-当前至少存在：
+Current version references include at least:
 
 - `VERSION`: `1.0.0-rc.9`
 - pipx package: `1.0.0rc9`
-- root Bun package: `3.0.0`
+- Root Bun package: `3.0.0`
 
-发行流程应定义单一 version source of truth。
+The release process should define a single source of truth for versions.
 
-### 6. Fork 与 upstream 链接仍需清理
+### 6. Fork and Upstream Links Still Need Cleanup
 
-部分历史安装、pipx 与文档 metadata 仍引用 OpenSolar upstream。维护此 fork 时应统一到 `Stellven/AI4Research`，或明确声明哪些组件继续跟踪 upstream。
+Some historical installation, pipx, and documentation metadata still reference OpenSolar upstream. When maintaining this fork, these should be standardized to `Stellven/AI4Research`, or the components that continue tracking upstream should be explicitly identified.
 
-### 7. Desktop 仍非正式生产发行
+### 7. Desktop Is Not Yet a Formal Production Release
 
-当前构建配置尚不能替代 code signing、notarization、hardened runtime、auto-update 与 release provenance。
+Current build configurations do not replace code signing, notarization, hardened runtime, auto-update, or release provenance.
 
 ---
 
-## 代码结构
+## Code Structure
 
 ```text
 AI4Research/
@@ -975,37 +975,37 @@ AI4Research/
 
 ---
 
-## 贡献约束
+## Contribution Guidelines
 
-提交运行时变更时，请遵守以下原则：
+When submitting runtime changes, follow these principles:
 
-1. **Requirement/graph/state 分离。** 不要把易变 runtime 字段重新写回稳定 graph spec。
-2. **状态变更可审计。** 新状态 writer 必须记录 transition 或 event。
-3. **没有 contract，不执行。** 不要为便利而绕过 scope、lease、policy 或 verifier。
-4. **Planner 不固定 physical operator。** Planner 声明 capabilities / constraints；runtime 负责最终 binding。
-5. **完成必须有 evidence。** 不接受仅凭自然语言“已完成”的路径。
-6. **Context 是 projection。** 不要用摘要覆盖或删除原始 session events。
-7. **兼容性显式化。** 新旧 schema、alias 与 migration 必须有版本或转换层。
-8. **默认安全。** 新 provider、command、browser 或 external-write 能力默认关闭。
-9. **不要提交运行 artifacts。** sprint、DB、logs、secrets、reports、cache 与个人配置保持在 Git 之外。
-10. **同步文档和版本。** 修改安装入口、命令、组件或发行版本时同步 README、INSTALL、pipx metadata 与 `VERSION`。
+1. **Keep requirements, graphs, and state separate.** Do not write mutable runtime fields back into a stable graph specification.
+2. **Make state changes auditable.** Every new state writer must record transitions or events.
+3. **No execution without a contract.** Do not bypass scope, leases, policies, or verifiers for convenience.
+4. **Do not hardcode physical operators in the Planner.** The Planner declares capabilities and constraints; the runtime performs the final binding.
+5. **Completion requires evidence.** A natural-language claim of "done" is not sufficient.
+6. **Context is a projection.** Do not overwrite or delete original session events with summaries.
+7. **Make compatibility explicit.** Old and new schemas, aliases, and migrations must have versions or conversion layers.
+8. **Default to safety.** New providers, commands, browsers, and external-write capabilities are disabled by default.
+9. **Do not commit runtime artifacts.** Keep sprints, databases, logs, secrets, reports, caches, and personal configurations out of Git.
+10. **Keep documentation and versions in sync.** When changing installation entry points, commands, components, or release versions, update the README, INSTALL, pipx metadata, and `VERSION` accordingly.
 
 ---
 
-## 文档
+## Documentation
 
-- [安装指南](INSTALL.md)
-- [中文用户指南](USER-GUIDE.md)
-- [组件参考](docs/COMPONENTS.md)
+- [Installation Guide](INSTALL.md)
+- [Chinese User Guide](USER-GUIDE.md)
+- [Component Reference](docs/COMPONENTS.md)
 - [Windows / WSL2](docs/WINDOWS.md)
-- [卸载](docs/UNINSTALL.md)
-- [GUI 设计系统](DESIGN.md)
-- [DeepResearch 模块](harness/README.research.md)
+- [Uninstallation](docs/UNINSTALL.md)
+- [GUI Design System](DESIGN.md)
+- [DeepResearch Module](harness/README.research.md)
 
 ---
 
-## 许可证
+## License
 
-本项目使用 [MIT License](LICENSE)。
+This project is licensed under the [MIT License](LICENSE).
 
 Copyright © 2026 Sihao Li.
