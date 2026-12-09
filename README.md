@@ -223,21 +223,21 @@ flowchart LR
 
 ---
 
-## 端到端执行链路
+## End-to-End Execution Flow
 
 ### 1. Intake
 
-用户提交目标后，系统创建 sprint/request 身份，并把原始输入、分类、仓库上下文和附件写入 request envelope。
+When a user submits a goal, the system creates a sprint/request identity and writes the original input, classification, repository context, and attachments into the request envelope.
 
 ### 2. Requirement Compilation
 
-Requirement Compiler 输出 PRD、contract manifest、TaskGraph、初始 DAG state 和 closure record。每个关键 artifact 都有稳定路径和 schema version。
+The Requirement Compiler outputs the PRD, contract manifest, TaskGraph, initial DAG state, and closure record. Every critical artifact has a stable path and schema version.
 
-### 3. Planning 与 Compile-check
+### 3. Planning and Compile Checks
 
-Planner 将需求映射为节点、依赖、logical operator、capability capsule、read/write scope、acceptance IDs 与 gates。
+The Planner maps requirements to nodes, dependencies, logical operators, capability capsules, read/write scopes, acceptance IDs, and gates.
 
-随后由 validator 检查：
+The validator then checks:
 
 ```text
 schema
@@ -250,26 +250,26 @@ schema
 → certificate
 ```
 
-编译失败不会进入 Builder；错误会写入 plan-compile artifact，供 Planner 修复。
+A plan that fails compilation is not passed to a Builder. Errors are written to a plan-compile artifact for the Planner to repair.
 
 ### 4. Scheduling
 
-Scheduler 只选择 ready nodes，并在同一 wave 中排除 write conflicts。运行时可依据 quota、auth、health 和 availability 重绑定 physical operator，而不修改已认证的逻辑计划。
+The Scheduler selects only ready nodes and excludes write conflicts within the same execution wave. At runtime, physical operators may be rebound based on quota, authentication, health, and availability without changing the certified logical plan.
 
-### 5. Dispatch 与 Execution
+### 5. Dispatch and Execution
 
-Actor Runtime：
+The Actor Runtime:
 
-1. 校验 capability token 与 safety boundary；
-2. 解析 logical operator；
-3. 获取 actor lease；
-4. 装载 context packet；
-5. 写入 file mailbox inbox；
-6. 写入 scheduler/evidence record；
-7. 由执行器处理 task envelope；
-8. 将机器可读结果写入 outbox。
+1. Validates capability tokens and safety boundaries.
+2. Resolves the logical operator.
+3. Acquires an actor lease.
+4. Loads the context packet.
+5. Writes to the file mailbox inbox.
+6. Writes scheduler/evidence records.
+7. Has the executor process the task envelope.
+8. Writes machine-readable results to the outbox.
 
-对受治理 action，Execution Broker 采用以下 FSM：
+For governed actions, the Execution Broker uses the following finite-state machine (FSM):
 
 ```text
 proposed
@@ -281,7 +281,7 @@ proposed
   → committed
 ```
 
-失败状态包括：
+Failure states include:
 
 ```text
 schema_failed
@@ -291,74 +291,74 @@ exec_failed
 verify_failed
 ```
 
-### 6. Evaluation、Repair 与 Human Gate
+### 6. Evaluation, Repair, and Human Gates
 
-Evaluator verdict 只有在来源、generation、author 和证据满足 gate-consumability 规则时才会被消费。自评、过期 generation、doctor backfill 或未分配 evaluator 的结论默认不能作为最终 gate。
+An Evaluator verdict is consumed only if its source, generation, author, and supporting evidence satisfy gate-consumability rules. Self-evaluations, stale generations, doctor backfills, and verdicts from unassigned evaluators cannot serve as final gates by default.
 
-失败可以进入受限 repair；超过 repair budget 后转为失败或人工处理，不允许无限自循环。
+Failures can enter a bounded repair process. Once the repair budget is exhausted, the task is marked failed or escalated for human handling; unlimited self-repair loops are not permitted.
 
 ### 7. Closure
 
-Closure projection 汇总：
+The closure projection summarizes:
 
-- all nodes passed；
-- all required gates passed；
-- acceptance traceability coverage；
-- tests / evals；
-- changed files；
-- residual risks；
-- open / failed / human-review nodes。
+- Whether all nodes passed
+- Whether all required gates passed
+- Acceptance traceability coverage
+- Tests/evaluations
+- Changed files
+- Residual risks
+- Open, failed, or human-review nodes
 
 ---
 
-## 安装
+## Installation
 
-### 支持平台
+### Supported Platforms
 
-- macOS：第一优先级；
-- Linux：支持 x86_64 / arm64；
-- Windows：通过 WSL2；当前仍属于实验性路径；
-- Native Windows shell：不是 Harness 的直接运行环境。
+- macOS: highest priority
+- Linux: x86_64 / arm64 supported
+- Windows: via WSL2; currently an experimental path
+- Native Windows shell: not a direct runtime environment for the Harness
 
-### 基础要求
+### Prerequisites
 
-安装器本身可运行在较旧系统 Bash 上；真正启动 Harness cockpit 时需要：
+The installer itself can run on older system Bash versions, but launching the Harness cockpit requires:
 
 - Python 3.11+
 - Bash 4+
 - Git
 - tmux
 - jq
-- Codex CLI 或 Claude Code CLI 中至少一个
-- 可选：Bun，用于 `core-runtime`
-- 可选：Cargo，用于 browser skills
+- At least one of Codex CLI or Claude Code CLI
+- Optional: Bun for `core-runtime`
+- Optional: Cargo for browser skills
 
-### 从当前分支安装
+### Install from the Current Branch
 
 ```bash
 git clone --branch openJiuwen-Solar https://github.com/Stellven/AI4Research.git
 cd AI4Research
 
-# 先查看动作，不写入系统
+# Preview actions without modifying the system
 ./install.sh --dry-run
 
-# 交互式安装
+# Interactive installation
 ./install.sh
 
-# 或无人值守安装默认组件
+# Or unattended installation of default components
 ./install.sh --yes
 ```
 
-安装目标默认位于：
+The default installation locations are:
 
 ```text
-~/.solar/          # runtime、config、db、bin、harness
-~/.claude/solar/   # Claude kernel overlay、rules、hooks、agents
+~/.solar/          # runtime, config, db, bin, harness
+~/.claude/solar/   # Claude kernel overlay, rules, hooks, agents
 ```
 
-安装器不需要 root，并尽量将写入限制在用户目录。
+The installer does not require root access and attempts to limit writes to the user's home directory.
 
-### 精确选择组件
+### Select Components Explicitly
 
 ```bash
 ./install.sh --list-components
@@ -370,7 +370,7 @@ cd AI4Research
   --components kernel,harness,autosci,core-runtime
 ```
 
-### 验证
+### Verify Installation
 
 ```bash
 export PATH="$HOME/.solar/bin:$PATH"
@@ -383,56 +383,56 @@ solar harness preflight
 
 ---
 
-## 快速开始
+## Quick Start
 
-### 1. 选择运行时
+### 1. Select a Runtime
 
 ```bash
 solar harness runtime show
 
-# 使用 Codex
+# Use Codex
 solar harness runtime use codex
 
-# 或使用 Claude Code
+# Or use Claude Code
 solar harness runtime use claude
 ```
 
-### 2. 完成所选运行时的认证
+### 2. Authenticate the Selected Runtime
 
-Codex：
+Codex:
 
 ```bash
 codex login --device-auth
 ```
 
-Claude Code：
+Claude Code:
 
 ```bash
 claude
 ```
 
-只需要认证实际选中的 runtime。`doctor` 和 `preflight` 可以验证依赖与配置，但不能替代一次真实模型启动。
+You only need to authenticate the runtime you actually select. `doctor` and `preflight` can verify dependencies and configuration, but neither replaces a real model launch.
 
-### 3. 启动 Dashboard
+### 3. Start the Dashboard
 
 ```bash
 solar harness status-server start
 solar harness status-server status
 ```
 
-默认访问：
+Default URL:
 
 ```text
 http://127.0.0.1:8765/
 ```
 
-端口占用时会在 `8765–8775` 范围内回退；实际端口写入：
+If that port is occupied, the server falls back within the `8765–8775` range. The actual port is written to:
 
 ```text
 ~/.solar/harness/run/status-server.port
 ```
 
-### 4. 启动 Product Delivery cockpit
+### 4. Start the Product Delivery Cockpit
 
 ```bash
 cd /path/to/your/project
@@ -440,29 +440,29 @@ solar harness start "$(pwd)"
 solar harness status
 ```
 
-典型角色包括：
+Typical roles include:
 
 ```text
 PM → Planner → Builder → Evaluator
 ```
 
-这只是职责视图；真实执行是 capability-routed DAG，不应被理解为固定线性 pipeline。
+This is only a view of responsibilities. Actual execution uses a capability-routed DAG and should not be understood as a fixed linear pipeline.
 
-### 5. 提交需求
+### 5. Submit a Requirement
 
 ```bash
 solar harness intake \
-  "为当前项目增加可恢复的后台任务执行，并补充测试和迁移说明"
+  "Add resumable background task execution to the current project, including tests and migration notes"
 ```
 
-### 6. 处理人工 gates
+### 6. Handle Human Gates
 
 ```bash
 solar harness plan-verdict <sprint-id> approve "plan reviewed"
 solar harness eval-verdict <sprint-id> pass "acceptance evidence verified"
 ```
 
-拒绝或失败：
+Reject or fail:
 
 ```bash
 solar harness plan-verdict <sprint-id> reject "scope is too broad"
@@ -471,9 +471,9 @@ solar harness eval-verdict <sprint-id> fail "regression test failed"
 
 ---
 
-## 常用命令
+## Common Commands
 
-### 生命周期
+### Lifecycle
 
 ```bash
 solar version
@@ -498,7 +498,7 @@ solar harness doctor
 solar harness intake "request"
 ```
 
-### Runtime 与模型
+### Runtime and Models
 
 ```bash
 solar harness runtime show
@@ -532,7 +532,7 @@ solar harness integrations list
 solar harness integrations validate
 ```
 
-### Mermaid 与 Benchmark
+### Mermaid and Benchmarks
 
 ```bash
 solar harness mermaid
@@ -542,27 +542,27 @@ solar harness benchmark --help
 
 ---
 
-## 组件系统
+## Component System
 
-默认选择为 `kernel + harness + autosci`；如果检测到 Bun，则自动加入 `core-runtime`。
+The default selection is `kernel + harness + autosci`; `core-runtime` is automatically included if Bun is detected.
 
-| Component | 默认 | 依赖 | 作用 |
+| Component | Default | Dependencies | Purpose |
 |---|---:|---|---|
-| `kernel` | on | Python | Claude Code kernel overlay、rules、hooks、agents |
-| `harness` | on | Python、kernel | Python/Bash 主运行时 |
-| `autosci` | on | Python、harness | 科研 skills、tools 与 workflow assets |
-| `core-runtime` | auto | Bun、kernel | TypeScript daemon / dashboard / compatibility runtime |
-| `skills-md` | off | kernel | 通用 Markdown skills |
+| `kernel` | on | Python | Claude Code kernel overlay, rules, hooks, agents |
+| `harness` | on | Python, kernel | Primary Python/Bash runtime |
+| `autosci` | on | Python, harness | Research skills, tools, and workflow assets |
+| `core-runtime` | auto | Bun, kernel | TypeScript daemon/dashboard/compatibility runtime |
+| `skills-md` | off | kernel | General Markdown skills |
 | `skills-office` | off | kernel | Office productivity skills |
 | `skills-obsidian` | off | kernel | Obsidian skills |
-| `skills-calendar` | off | macOS、kernel | Calendar skills |
-| `skills-browser` | off | Cargo、kernel | Browser automation skills |
-| `codex-bridge` | off | Python、kernel | 外部 coding agent 文件桥 |
-| `mempalace` | off | Python、kernel | Semantic memory MCP |
-| `daemons` | off | platform-dependent | 用户级后台 daemon |
-| `status-daemon` | off | harness | status server 后台运行 |
+| `skills-calendar` | off | macOS, kernel | Calendar skills |
+| `skills-browser` | off | Cargo, kernel | Browser automation skills |
+| `codex-bridge` | off | Python, kernel | File bridge for external coding agents |
+| `mempalace` | off | Python, kernel | Semantic memory MCP |
+| `daemons` | off | platform-dependent | User-level background daemons |
+| `status-daemon` | off | harness | Background status server |
 
-完整参数与组件说明见：
+For the full set of options and component descriptions, see:
 
 - [`INSTALL.md`](INSTALL.md)
 - [`docs/COMPONENTS.md`](docs/COMPONENTS.md)
