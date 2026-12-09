@@ -571,15 +571,15 @@ For the full set of options and component descriptions, see:
 
 ---
 
-## 运行时 artifacts
+## Runtime Artifacts
 
-默认根目录：
+Default root directory:
 
 ```text
 ~/.solar/harness/
 ```
 
-### Sprint artifacts
+### Sprint Artifacts
 
 ```text
 sprints/
@@ -597,7 +597,7 @@ sprints/
   <sid>.gate-ledger.jsonl
 ```
 
-### Actor runtime
+### Actor Runtime
 
 ```text
 actors/
@@ -617,32 +617,32 @@ run/
   events.jsonl
 ```
 
-### 状态分离原则
+### State Separation Principles
 
-| Artifact | 角色 |
+| Artifact | Role |
 |---|---|
-| `task_graph.json` | 相对稳定的执行规格 |
-| `task_dag.state.json` | 运行时 node/gate/lease/dispatch state |
-| `closure.json` | 父 sprint 的闭合投影 |
-| `events.db` | append-only event source of truth |
-| `events.jsonl` | 可读镜像 |
-| `gate-ledger.jsonl` | verdict、repair、route、transition 审计 |
-| actor evidence | 调度理由、context、capsule、physical plan、verification |
-| mailbox | actor task/result transport |
+| `task_graph.json` | Relatively stable execution specification |
+| `task_dag.state.json` | Runtime node/gate/lease/dispatch state |
+| `closure.json` | Parent sprint closure projection |
+| `events.db` | Append-only event source of truth |
+| `events.jsonl` | Human-readable mirror |
+| `gate-ledger.jsonl` | Audit of verdicts, repairs, routes, and transitions |
+| Actor evidence | Scheduling rationale, context, capsule, physical plan, verification |
+| Mailbox | Actor task/result transport |
 
-不要把 tmux pane 内容或模型对话历史当作唯一状态源。
+Do not treat tmux pane contents or model conversation history as the sole source of state.
 
 ---
 
-## AutoSci 与 DeepResearch
+## AutoSci and DeepResearch
 
-### 查看 AutoSci skills
+### List AutoSci Skills
 
 ```bash
 solar harness autosci skills list
 ```
 
-### 文本式调用
+### Text-Based Invocation
 
 ```bash
 solar harness autosci "/discover efficient transformer inference"
@@ -651,56 +651,56 @@ solar harness autosci "/exp-design speculative decoding benchmark"
 solar harness autosci "/paper-draft"
 ```
 
-主要能力覆盖：
+Main capabilities include:
 
-- discovery / daily arXiv；
-- ingest / prefill / survey；
-- research / ideation / novelty；
-- experiment design / run / status / evaluation；
-- review / rebuttal / refine；
-- paper plan / draft / compile；
-- poster / visualization；
-- research wiki / memory / graph update。
+- Discovery / daily arXiv
+- Ingestion / prefill / survey
+- Research / ideation / novelty
+- Experiment design / run / status / evaluation
+- Review / rebuttal / refinement
+- Paper planning / drafting / compilation
+- Posters / visualization
+- Research wiki / memory / graph updates
 
-部分命令涉及远端执行、知识库变更、reset、compile 或外部 side effect，会进入审批或 policy gate。
+Some commands involve remote execution, knowledge-base modifications, resets, compilation, or other external side effects and are therefore subject to approval or policy gates.
 
-### DeepResearch 数据层
+### DeepResearch Data Layer
 
-底层模块位于：
+Underlying modules are located at:
 
 ```text
 harness/lib/research/
 ```
 
-独立说明见：
+For standalone documentation, see:
 
 - [`harness/README.research.md`](harness/README.research.md)
 
 ---
 
-## Dashboard 与 Desktop
+## Dashboard and Desktop
 
 ### Status Server
 
-主后端：
+Primary backend:
 
 ```text
 harness/lib/symphony/status-server.py
 ```
 
-核心能力包括：
+Core capabilities include:
 
-- status / sprint / events；
-- Server-Sent Events；
-- DAG / projection；
-- intake 与 human verdict；
-- deliverables 浏览与预览；
-- usage 与 runtime settings；
-- integration health；
-- Mermaid viewer；
-- auth/runtime diagnostics。
+- Status / sprints / events
+- Server-Sent Events
+- DAG / projections
+- Intake and human verdicts
+- Deliverable browsing and previews
+- Usage and runtime settings
+- Integration health
+- Mermaid viewer
+- Authentication/runtime diagnostics
 
-默认仅绑定 loopback。WSL NAT 场景可能绑定 `0.0.0.0`，此时 API token 默认强制启用。不要把该服务直接暴露到公网。
+By default, the server binds only to loopback. In WSL NAT environments it may bind to `0.0.0.0`, in which case API token enforcement is enabled by default. Do not expose this service directly to the public internet.
 
 ### React App
 
@@ -708,7 +708,7 @@ harness/lib/symphony/status-server.py
 harness/status-server/react-app/
 ```
 
-技术栈：
+Technology stack:
 
 - React
 - TypeScript
@@ -718,7 +718,7 @@ harness/status-server/react-app/
 - React Markdown
 - Motion
 
-设计契约见 [`DESIGN.md`](DESIGN.md)。
+See [`DESIGN.md`](DESIGN.md) for the design contract.
 
 ### Electron Desktop
 
@@ -726,21 +726,21 @@ harness/status-server/react-app/
 desktop/
 ```
 
-提供 macOS DMG、Windows portable 和 Linux AppImage 的构建配置。当前桌面壳适合开发验证；正式分发前仍需要完成签名、公证、hardened runtime、自动更新与供应链验证。
+Build configurations are provided for macOS DMG, Windows portable, and Linux AppImage. The current desktop shell is intended for development validation; official distribution still requires code signing, notarization, hardened runtime, automatic updates, and supply-chain verification.
 
 ---
 
-## 配置与模型路由
+## Configuration and Model Routing
 
-### 用户配置
+### User Configuration
 
-典型配置文件：
+Typical configuration file:
 
 ```text
 ~/.solar/harness/config/solar-user-config.json
 ```
 
-常见字段：
+Common fields:
 
 ```json
 {
@@ -758,26 +758,26 @@ desktop/
 }
 ```
 
-仓库内配置应视为默认模板或示例，不应提交个人凭据、真实主机名或私有路径。
+Configuration files committed to the repository should be treated as default templates or examples. Do not commit personal credentials, real hostnames, or private paths.
 
-### API-backed integrations
+### API-Backed Integrations
 
-安装本身不要求 API key。需要 API 路径时：
+Installation itself does not require an API key. When API-backed execution is needed:
 
 ```bash
 cp .env.template .env
 ```
 
-可选 provider 包括：
+Optional providers include:
 
 - Anthropic / Claude
 - OpenAI / Codex
 - Zhipu GLM
 - DeepSeek
 - Gemini
-- local OpenAI-compatible runtime
+- Local OpenAI-compatible runtimes
 
-不要提交 `.env`。
+Do not commit `.env`.
 
 ### Logical Operator Catalog
 
@@ -791,7 +791,7 @@ harness/config/logical-operators.json
 harness/config/physical-operators.json
 ```
 
-physical operator 配置可能包含高权限启动参数、订阅认证、base URL、quota 与本地命令。启用前必须审查其：
+Physical operator configurations may contain privileged launch arguments, subscription authentication, base URLs, quotas, and local commands. Before enabling an operator, review:
 
 - `enabled`
 - `available`
@@ -804,9 +804,9 @@ physical operator 配置可能包含高权限启动参数、订阅认证、base 
 
 ---
 
-## 开发与测试
+## Development and Testing
 
-### Bun / TypeScript core
+### Bun / TypeScript Core
 
 ```bash
 bun install --frozen-lockfile
@@ -814,7 +814,7 @@ bun test
 bun run dev
 ```
 
-其他脚本：
+Other scripts:
 
 ```bash
 bun run dashboard
@@ -824,7 +824,7 @@ bun run smoke:skills
 bun run smoke:health-monitor
 ```
 
-`test:llm` 可能产生真实 provider 调用；运行前检查凭据与费用边界。
+`test:llm` may make real provider calls. Check credentials and cost limits before running it.
 
 ### React Dashboard
 
@@ -835,11 +835,11 @@ npm run typecheck
 npm run build
 ```
 
-构建前会运行 node-actor 与 run-pipeline 检查。
+Node-actor and run-pipeline checks run before the build.
 
 ### Python
 
-从仓库根目录按子模块运行：
+Run the relevant test modules from the repository root:
 
 ```bash
 python3 -m pytest harness/tests -q
@@ -848,9 +848,9 @@ python3 -m pytest harness/tests/research/integration -q
 python3 -m pytest harness/tests/research/negative -q
 ```
 
-### Installer / Runtime Smoke
+### Installer / Runtime Smoke Tests
 
-安装相关变更至少应覆盖：
+Changes affecting installation should cover, at minimum:
 
 ```text
 dry-run
@@ -862,7 +862,7 @@ update / repair
 clean uninstall
 ```
 
-涉及 tmux、Codex、Claude 或浏览器的路径需要真实 runtime/auth 环境；纯静态测试不能证明 live delegation 成功。
+Paths involving tmux, Codex, Claude, or browsers require a real runtime/authentication environment. Static tests alone cannot prove that live delegation succeeds.
 
 ---
 
