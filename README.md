@@ -22,34 +22,35 @@ AI4Research 是 Solar 体系在 `Stellven/AI4Research` 仓库中的产品化分�
 
 ---
 
-## 目录
+## Table of Contents
 
-- [核心能力](#核心能力)
-- [系统边界与成熟度](#系统边界与成熟度)
-- [架构总览](#架构总览)
-- [端到端执行链路](#端到端执行链路)
-- [安装](#安装)
-- [快速开始](#快速开始)
-- [常用命令](#常用命令)
-- [组件系统](#组件系统)
-- [运行时 artifacts](#运行时-artifacts)
-- [AutoSci 与 DeepResearch](#autosci-与-deepresearch)
-- [Dashboard 与 Desktop](#dashboard-与-desktop)
-- [配置与模型路由](#配置与模型路由)
-- [开发与测试](#开发与测试)
-- [安全边界](#安全边界)
-- [已知限制](#已知限制)
-- [代码结构](#代码结构)
-- [贡献约束](#贡献约束)
-- [许可证](#许可证)
+- [Core Capabilities](#core-capabilities)
+- [System Boundaries and Maturity](#system-boundaries-and-maturity)
+- [Architecture Overview](#architecture-overview)
+- [End-to-End Execution Flow](#end-to-end-execution-flow)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Common Commands](#common-commands)
+- [Component System](#component-system)
+- [Runtime Artifacts](#runtime-artifacts)
+- [AutoSci and DeepResearch](#autosci-and-deepresearch)
+- [Dashboard and Desktop](#dashboard-and-desktop)
+- [Configuration and Model Routing](#configuration-and-model-routing)
+- [Development and Testing](#development-and-testing)
+- [Security Boundaries](#security-boundaries)
+- [Known Limitations](#known-limitations)
+- [Code Structure](#code-structure)
+- [Contribution Guidelines](#contribution-guidelines)
+- [Documentation](#documentation)
+- [License](#license)
 
 ---
 
-## 核心能力
+## Core Capabilities
 
 ### 1. Requirement Compiler
 
-输入不是直接交给 Builder，而是先被编译成一组有版本、可追踪、可校验的 artifacts：
+Instead of passing requests directly to a Builder, the system first compiles them into a collection of versioned, traceable, and verifiable artifacts:
 
 ```text
 raw request
@@ -62,43 +63,43 @@ raw request
           └─ closure.json
 ```
 
-编译层负责请求分类、需求规范化、artifact 引用、摘要哈希、traceability 与交付目标。当前 canonical request types 包括：
+The compilation layer handles request classification, requirement normalization, artifact references, digest hashes, traceability, and delivery objectives. Current canonical request types include:
 
 - `implementation`
 - `full_prd`
 - `research`
 
-并兼容历史标签 `short_impl`、`full_spec`。
+Legacy labels `short_impl` and `full_spec` are also supported.
 
 ### 2. Governed TaskGraph
 
-Planner 生成的任务图在调度前进入 compile-check，而不是被盲目执行。主要约束包括：
+Task graphs produced by the Planner undergo compile-time checks before scheduling rather than being executed blindly. Key constraints include:
 
-- DAG 无重复节点、悬空依赖或环；
-- task type 必须被 capability capsule 接纳；
-- logical operator、physical role 与 node kind 必须一致；
-- read/write scope 必须可解析并位于允许的 artifact roots；
-- gate type、gate command 和 pytest path 必须满足 allowlist；
-- 节点数量、repair budget 与 operator constraints 必须合法；
-- 通过校验后生成 plan certificate，防止已认证计划被静默篡改。
+- The DAG must not contain duplicate nodes, dangling dependencies, or cycles.
+- Each task type must be admitted by its capability capsule.
+- Logical operator, physical role, and node kind must be consistent.
+- Read/write scopes must resolve and remain within permitted artifact roots.
+- Gate types, gate commands, and pytest paths must satisfy allowlists.
+- Node counts, repair budgets, and operator constraints must be valid.
+- Successful validation produces a plan certificate to prevent silent tampering with certified plans.
 
-### 3. Capability-aware Scheduling
+### 3. Capability-Aware Scheduling
 
-调度器不只看“哪个模型空闲”，而是综合：
+The scheduler considers more than which model is idle. It evaluates:
 
-- dependency readiness；
-- write-scope conflict；
-- capability / capsule compatibility；
-- operator availability、health、quota 与 policy；
-- actor lease；
-- concurrency budget；
-- evaluator / human gate 状态。
+- Dependency readiness
+- Write-scope conflicts
+- Capability/capsule compatibility
+- Operator availability, health, quota, and policy
+- Actor leases
+- Concurrency budgets
+- Evaluator/human-gate status
 
-具有重叠 `write_scope` 的节点不会进入同一并发 batch；未声明写域的节点按 exclusive writer 处理。
+Nodes with overlapping `write_scope` values cannot be placed in the same concurrent batch. Nodes without a declared write scope are treated as exclusive writers.
 
-### 4. Logical / Physical Operator 解耦
+### 4. Separation of Logical and Physical Operators
 
-TaskGraph 绑定的是逻辑算子，例如：
+A TaskGraph binds logical operators such as:
 
 - `DeepArchitect`
 - `ImplementationWorker`
@@ -112,71 +113,71 @@ TaskGraph 绑定的是逻辑算子，例如：
 - `QuotaBroker`
 - Scientific / Browser operators
 
-运行时再将逻辑算子解析为具体 physical operator，例如 Codex CLI、Claude Code、Gemini、GLM、DeepSeek、本地模型、命令行程序或浏览器执行器。更换模型或载体不要求重写 DAG。
+At runtime, logical operators are resolved to physical operators such as Codex CLI, Claude Code, Gemini, GLM, DeepSeek, local models, command-line tools, or browser executors. Changing the model or execution backend does not require rewriting the DAG.
 
-### 5. Evidence-first Completion
+### 5. Evidence-First Completion
 
-项目将“完成”定义为可验证状态，而不是 Agent 自报成功。运行时记录：
+The project defines "completion" as a verifiable state rather than an agent's self-reported success. The runtime records:
 
-- dispatch 与 route；
-- actor / operator 选择理由；
-- context packet；
-- lease 与 write scope；
-- action contract；
-- test / verifier evidence；
-- human verdict；
-- repair attempt；
-- artifact lineage；
-- closure projection。
+- Dispatch and routing
+- Reasons for actor/operator selection
+- Context packets
+- Leases and write scopes
+- Action contracts
+- Test/verifier evidence
+- Human verdicts
+- Repair attempts
+- Artifact lineage
+- Closure projections
 
-只有节点、必要 gates 与验收追踪都满足条件时，父 sprint 才能闭合。
+A parent sprint can close only when its nodes, required gates, and acceptance traceability all satisfy their completion criteria.
 
 ### 6. Context Projection
 
-上下文不是事实源，而是对 session event log 的可追溯投影。系统记录：
+Context is not the source of truth; it is a traceable projection of the session event log. The system records:
 
-- 原样纳入的 event IDs；
-- 被摘要的 event ranges；
-- 因 token budget 被丢弃的 ranges；
-- KB / Mirage / QMD / Obsidian / Solar DB 命中；
-- degraded sources；
-- secret redaction；
-- context-injected 审计事件。
+- Event IDs included verbatim
+- Event ranges that were summarized
+- Ranges omitted because of token budgets
+- KB / Mirage / QMD / Obsidian / Solar DB hits
+- Degraded sources
+- Secret redaction
+- Context-injection audit events
 
-这使 context compression 不再等同于不可逆“遗忘”。
+This means context compression no longer has to be equivalent to irreversible "forgetting."
 
 ### 7. AutoSci / DeepResearch
 
-科研路径覆盖发现、摄取、分析、实验、评审、论文与知识沉淀。底层还提供：
+The research path covers discovery, ingestion, analysis, experiments, review, paper writing, and knowledge capture. Its underlying capabilities also include:
 
-- deterministic IDs 与 SHA-256 content hash；
-- source / evidence / claim / citation 数据模型；
-- claim–evidence links；
-- UTF-8 character / byte span verification；
-- SQLite + JSONL persistence；
-- unsupported-claim、citation-span 与一致性检查；
-- report AST 与编译输出。
+- Deterministic IDs and SHA-256 content hashes
+- Source/evidence/claim/citation data models
+- Claim–evidence links
+- UTF-8 character/byte span verification
+- SQLite + JSONL persistence
+- Unsupported-claim, citation-span, and consistency checks
+- Report ASTs and compiled outputs
 
 ---
 
-## 系统边界与成熟度
+## System Boundaries and Maturity
 
-| 子系统 | 当前定位 | 说明 |
+| Subsystem | Current Status | Notes |
 |---|---|---|
-| Bash/Python Harness | **主运行时** | 当前最完整、默认使用的本地控制面与执行面 |
-| Requirement Compiler | **已实现** | 生成 request、IR、contracts、graph、state、closure 等 artifacts |
-| DAG Scheduler | **已实现** | 支持依赖、写域冲突、并发、gate 与 parent closure |
-| Gate / Evidence Ledger | **已实现** | append-only 记录与 fail-closed verdict consumption |
-| React Dashboard | **已实现** | session、process stream、deliverables、settings、usage、human gates |
-| AutoSci | **已实现，集成依环境而异** | 本地 skill 与 workflow 可用；远端/浏览器能力取决于配置 |
-| Bun/TypeScript `core/` | **可选、演进中** | daemon/dashboard 与部分 compatibility implementation，不是主控制面等价替代 |
-| Electron Desktop | **可打包、仍需硬化** | macOS / Windows / Linux shell；不等同于已签名生产桌面发行版 |
-| 多机分布式调度 | **未完成** | 当前持久化与 lease 以单机文件系统、SQLite、tmux 为核心 |
-| 多租户隔离 | **不在当前边界内** | 不应将本地 status server 暴露为公网服务 |
+| Bash/Python Harness | **Primary runtime** | Most complete local control and execution plane; used by default |
+| Requirement Compiler | **Implemented** | Produces request, IR, contract, graph, state, closure, and related artifacts |
+| DAG Scheduler | **Implemented** | Supports dependencies, write conflicts, concurrency, gates, and parent closure |
+| Gate / Evidence Ledger | **Implemented** | Append-only records and fail-closed verdict consumption |
+| React Dashboard | **Implemented** | Sessions, process streams, deliverables, settings, usage, and human gates |
+| AutoSci | **Implemented; integration depends on environment** | Local skills and workflows are available; remote/browser capabilities depend on configuration |
+| Bun/TypeScript `core/` | **Optional; evolving** | Daemon/dashboard and some compatibility implementations; not an equivalent replacement for the main control plane |
+| Electron Desktop | **Packageable; needs hardening** | macOS / Windows / Linux shell; not a signed production desktop release |
+| Multi-machine distributed scheduling | **Incomplete** | Persistence and leases currently center on a single machine's filesystem, SQLite, and tmux |
+| Multi-tenant isolation | **Out of scope** | Do not expose the local status server as a public internet service |
 
 ---
 
-## 架构总览
+## Architecture Overview
 
 ```mermaid
 flowchart LR
@@ -207,18 +208,18 @@ flowchart LR
     E --> UI
 ```
 
-### 分层
+### Architectural Layers
 
-| Plane | 主要职责 | 关键代码 |
+| Plane | Primary Responsibilities | Key Code |
 |---|---|---|
-| Intent / Requirement Plane | intake、分类、IR、PRD、contracts、traceability | `harness/lib/requirement_compiler/`, `compiled_sprint_planner.py` |
-| Planning Plane | TaskGraph、capsule、logical operator、plan certificate | `plan_validator.py`, `workflow_contract.py`, `apo_plan_compiler.py` |
-| Scheduling Plane | readiness、conflict、parallelism、quota、route | `graph_scheduler.py`, `multi_task_runner.py`, `concurrency_policy.py` |
-| Execution Plane | actor、lease、mailbox、action contract、tool execution | `actor_runtime.py`, `actor_lease.py`, `actor_mailbox.py`, `execution_broker.py` |
-| Evidence / State Plane | event、gate、route、evidence、closure | `event_ledger.py`, `gate_ledger.py`, `evidence_ledger.py` |
-| Context Plane | event projection、budget、redaction、knowledge recall | `context_projection.py`, `context_store.py`, `solar-unified-context.py` |
-| Presentation Plane | HTTP API、SSE、dashboard、deliverables、desktop shell | `harness/lib/symphony/status-server.py`, `harness/status-server/react-app/`, `desktop/` |
-| Research Plane | AutoSci workflows、evidence/claim/citation substrate | `harness/plugins/autosci/`, `harness/lib/research/`, `.agents/skills/` |
+| Intent / Requirement Plane | Intake, classification, IR, PRD, contracts, traceability | `harness/lib/requirement_compiler/`, `compiled_sprint_planner.py` |
+| Planning Plane | TaskGraph, capsules, logical operators, plan certificates | `plan_validator.py`, `workflow_contract.py`, `apo_plan_compiler.py` |
+| Scheduling Plane | Readiness, conflicts, parallelism, quota, routing | `graph_scheduler.py`, `multi_task_runner.py`, `concurrency_policy.py` |
+| Execution Plane | Actors, leases, mailboxes, action contracts, tool execution | `actor_runtime.py`, `actor_lease.py`, `actor_mailbox.py`, `execution_broker.py` |
+| Evidence / State Plane | Events, gates, routes, evidence, closure | `event_ledger.py`, `gate_ledger.py`, `evidence_ledger.py` |
+| Context Plane | Event projection, budgets, redaction, knowledge recall | `context_projection.py`, `context_store.py`, `solar-unified-context.py` |
+| Presentation Plane | HTTP API, SSE, dashboard, deliverables, desktop shell | `harness/lib/symphony/status-server.py`, `harness/status-server/react-app/`, `desktop/` |
+| Research Plane | AutoSci workflows, evidence/claim/citation infrastructure | `harness/plugins/autosci/`, `harness/lib/research/`, `.agents/skills/` |
 
 ---
 
