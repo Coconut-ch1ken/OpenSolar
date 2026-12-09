@@ -1,24 +1,24 @@
 # AI4Research / Solar
 
 > **2026-08-30 New-machine handoff:** [Current implementation, pipeline, per-stage schemas/validators, issues, and environment requirements](harness/metadata/NEW-MACHINE-START-HERE.md).
-> 当前迁移修复线为 `codex/safety-before-intent-rollback-20260828`，不同于下文历史发布主线。
-> 默认 formal 路径是 **Intent Compiler → Requirement Compiler → Elastic Planner → frozen SchedulerInput → Scheduler → Operators/Gates**。
-> 下文 PRD/Contracts/task_graph 编译图描述的是历史兼容链，不能用来判断当前 typed 路径。
-> 当前 Requirement Compiler 仍为 deterministic；Discovery 语义缺陷尚未解决。详见接手入口，勿将架构目标误认为已验收行为。
+> The current migration/fix branch is `codex/safety-before-intent-rollback-20260828`, separate from the historical release line described below.
+> The default formal path is **Intent Compiler → Requirement Compiler → Elastic Planner → frozen SchedulerInput → Scheduler → Operators/Gates**.
+> The PRD/Contracts/task_graph compilation diagram below describes the legacy compatibility path, not the current typed path.
+> The Requirement Compiler is still deterministic, and Discovery semantic defects remain unresolved. See the handoff guide; do not confuse architectural goals with validated behavior.
 
-> 面向软件工程与科学研究的本地优先（local-first）多智能体执行框架：把自然语言目标编译为受治理的任务图，在可替换的 AI / CLI / tool operators 上执行，并以证据、评审和可回放状态闭环交付。
+> A local-first, multi-agent execution framework for software engineering and scientific research. It compiles natural-language goals into governed task graphs, executes them through interchangeable AI, CLI, and tool operators, and delivers results with evidence, review, and replayable state.
 
-AI4Research 是 Solar 体系在 `Stellven/AI4Research` 仓库中的产品化分支。项目的当前主线不是一个云端 SaaS，也不只是“在 tmux 中启动多个 Agent”；它是一套运行在开发者工作站上的 **AI-native execution fabric**，重点解决以下问题：
+AI4Research is the productized branch of the Solar ecosystem in `Stellven/AI4Research`. Its mainline is neither a cloud SaaS nor simply a way to "launch multiple agents in tmux." It is an **AI-native execution fabric** running on a developer workstation, designed to:
 
-- 将模糊需求转化为可验证的 `Requirement IR`、contracts 与 `TaskGraph`；
-- 将 Planner、Builder、Evaluator 等逻辑角色与具体模型、CLI、浏览器或本地算子解耦；
-- 通过 DAG、依赖、write scope、lease、policy 与 human gate 控制并发执行；
-- 将状态、上下文、路由、评审与交付证据外置为可审计 artifacts；
-- 同时支撑代码交付（Product Delivery）和科研工作流（AutoSci / DeepResearch）。
+- Turn ambiguous requirements into verifiable `Requirement IR`, contracts, and `TaskGraph` artifacts.
+- Decouple logical roles such as Planner, Builder, and Evaluator from particular models, CLIs, browsers, or local operators.
+- Govern concurrent execution through DAGs, dependencies, write scopes, leases, policies, and human gates.
+- Externalize state, context, routing, reviews, and delivery evidence as auditable artifacts.
+- Support both code delivery (Product Delivery) and scientific research workflows (AutoSci / DeepResearch).
 
-> **当前发布线：** `VERSION` 为 `1.0.0-rc.9`。仓库根目录的 Bun package metadata 仍保留 `3.0.0`，它不应被解释为当前安装器发行版本。  
-> **当前主分支：** `openJiuwen-Solar`。  
-> **成熟度：** Release Candidate；适合本地试用、架构研究与受控团队内实验，不应直接视为多租户生产控制平面。
+> **Current release line:** `VERSION` is `1.0.0-rc.9`. The root Bun package metadata still says `3.0.0`; this is not the current installer release version.  
+> **Current main branch:** `openJiuwen-Solar`.  
+> **Maturity:** Release Candidate. Suitable for local trials, architecture research, and controlled internal team experiments, not a production multi-tenant control plane.
 
 ---
 
